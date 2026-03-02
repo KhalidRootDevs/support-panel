@@ -1,12 +1,12 @@
-"use client"
+"use client";
 
-import type React from "react"
-import { useEffect, useState, useMemo } from "react"
-import { useRouter, usePathname } from "next/navigation"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
+import type React from "react";
+import { useEffect, useState, useMemo } from "react";
+import { useRouter, usePathname } from "next/navigation";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,7 +14,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
@@ -29,9 +29,12 @@ import {
   SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { getAuthenticatedUser, logout, type User } from "@/lib/auth"
-import { filterNavigationByPermissions, type NavigationItem } from "@/lib/permissions"
+} from "@/components/ui/sidebar";
+import { getAuthenticatedUser, logout, type User } from "@/lib/auth";
+import {
+  filterNavigationByPermissions,
+  type NavigationItem,
+} from "@/lib/permissions";
 import {
   Settings,
   LogOut,
@@ -47,10 +50,10 @@ import {
   Activity,
   ShieldCheck,
   Crown,
-} from "lucide-react"
+} from "lucide-react";
 
 interface DashboardLayoutProps {
-  children: React.ReactNode
+  children: React.ReactNode;
 }
 
 const navigationItems: NavigationItem[] = [
@@ -58,6 +61,12 @@ const navigationItems: NavigationItem[] = [
     title: "Overview",
     url: "/dashboard",
     icon: LayoutDashboard,
+  },
+  {
+    title: "Analytics",
+    url: "/dashboard/analytics",
+    icon: BarChart3,
+    permissions: ["view_analytics"],
   },
   {
     title: "Contact Messages",
@@ -71,25 +80,20 @@ const navigationItems: NavigationItem[] = [
     icon: Users,
     permissions: ["manage_users"],
   },
-  {
-    title: "Analytics",
-    url: "/dashboard/analytics",
-    icon: BarChart3,
-    permissions: ["view_analytics"],
-  },
-  {
-    title: "Reports",
-    url: "/dashboard/reports",
-    icon: FileText,
-    permissions: ["view_analytics"],
-  },
+
+  // {
+  //   title: "Reports",
+  //   url: "/dashboard/reports",
+  //   icon: FileText,
+  //   permissions: ["view_analytics"],
+  // },
   {
     title: "Admin Logs",
     url: "/dashboard/logs",
     icon: Activity,
     permissions: ["view_logs"],
   },
-]
+];
 
 const settingsItems: NavigationItem[] = [
   {
@@ -98,46 +102,51 @@ const settingsItems: NavigationItem[] = [
     icon: Cog,
     permissions: ["manage_users"],
   },
-]
+];
 
 const roleColors = {
-  super_admin: "bg-gradient-to-r from-red-500 to-pink-500 text-white border-red-300",
+  super_admin:
+    "bg-gradient-to-r from-red-500 to-pink-500 text-white border-red-300",
   admin: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
-  moderator: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
+  moderator:
+    "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",
   support: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-300",
-}
+};
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
-  const [user, setUser] = useState<User | null>(null)
-  const [unreadCount] = useState(12) // Mock unread count
-  const router = useRouter()
-  const pathname = usePathname()
+  const [user, setUser] = useState<User | null>(null);
+  const [unreadCount] = useState(12); // Mock unread count
+  const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    const authenticatedUser = getAuthenticatedUser()
+    const authenticatedUser = getAuthenticatedUser();
     if (!authenticatedUser) {
-      router.push("/")
-      return
+      router.push("/");
+      return;
     }
-    setUser(authenticatedUser)
-  }, [router])
+    setUser(authenticatedUser);
+  }, [router]);
 
   const handleLogout = () => {
-    logout()
-  }
+    logout();
+  };
 
   const filteredNavigationItems = useMemo(
     () => (user ? filterNavigationByPermissions(navigationItems, user) : []),
     [user],
-  )
-  const filteredSettingsItems = useMemo(() => (user ? filterNavigationByPermissions(settingsItems, user) : []), [user])
+  );
+  const filteredSettingsItems = useMemo(
+    () => (user ? filterNavigationByPermissions(settingsItems, user) : []),
+    [user],
+  );
 
   if (!user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
-    )
+    );
   }
 
   return (
@@ -149,18 +158,28 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               <Shield className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold text-foreground">Support Panel</h1>
+              <h1 className="text-lg font-semibold text-foreground">
+                Support Panel
+              </h1>
               <p className="text-xs text-muted-foreground">Admin Dashboard</p>
             </div>
           </div>
           <div className="px-2 pb-2">
             <Badge className={`text-xs font-semibold ${roleColors[user.role]}`}>
-              {user.role === "super_admin" && <Crown className="h-3 w-3 mr-1" />}
-              {user.role !== "super_admin" && user.role === "admin" && <ShieldCheck className="h-3 w-3 mr-1" />}
-              {user.role === "super_admin" ? "SUPER ADMIN" : user.role.replace("_", " ").toUpperCase()}
+              {user.role === "super_admin" && (
+                <Crown className="h-3 w-3 mr-1" />
+              )}
+              {user.role !== "super_admin" && user.role === "admin" && (
+                <ShieldCheck className="h-3 w-3 mr-1" />
+              )}
+              {user.role === "super_admin"
+                ? "SUPER ADMIN"
+                : user.role.replace("_", " ").toUpperCase()}
             </Badge>
             {user.role === "super_admin" && (
-              <div className="text-xs text-muted-foreground mt-1 px-1">✓ Full System Access</div>
+              <div className="text-xs text-muted-foreground mt-1 px-1">
+                ✓ Full System Access
+              </div>
             )}
           </div>
         </SidebarHeader>
@@ -172,7 +191,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
               <SidebarMenu>
                 {filteredNavigationItems.map((item) => (
                   <SidebarMenuItem key={item.title}>
-                    <SidebarMenuButton asChild isActive={pathname === item.url} tooltip={item.title}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={pathname === item.url}
+                      tooltip={item.title}
+                    >
                       <Link href={item.url} prefetch={true}>
                         <item.icon className="h-4 w-4" />
                         <span>{item.title}</span>
@@ -191,7 +214,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                 <SidebarMenu>
                   {filteredSettingsItems.map((item) => (
                     <SidebarMenuItem key={item.title}>
-                      <SidebarMenuButton asChild isActive={pathname === item.url} tooltip={item.title}>
+                      <SidebarMenuButton
+                        asChild
+                        isActive={pathname === item.url}
+                        tooltip={item.title}
+                      >
                         <Link href={item.url} prefetch={true}>
                           <item.icon className="h-4 w-4" />
                           <span>{item.title}</span>
@@ -230,7 +257,9 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                       </AvatarFallback>
                     </Avatar>
                     <div className="grid flex-1 text-left text-sm leading-tight">
-                      <span className="truncate font-semibold">{user.name}</span>
+                      <span className="truncate font-semibold">
+                        {user.name}
+                      </span>
                       <span className="truncate text-xs">{user.email}</span>
                     </div>
                   </SidebarMenuButton>
@@ -260,11 +289,19 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                         </AvatarFallback>
                       </Avatar>
                       <div className="grid flex-1 text-left text-sm leading-tight">
-                        <span className="truncate font-semibold">{user.name}</span>
+                        <span className="truncate font-semibold">
+                          {user.name}
+                        </span>
                         <span className="truncate text-xs">{user.email}</span>
-                        <Badge className={`text-xs mt-1 w-fit ${roleColors[user.role]}`}>
-                          {user.role === "super_admin" && <Crown className="h-3 w-3 mr-1" />}
-                          {user.role === "super_admin" ? "SUPER ADMIN" : user.role.replace("_", " ")}
+                        <Badge
+                          className={`text-xs mt-1 w-fit ${roleColors[user.role]}`}
+                        >
+                          {user.role === "super_admin" && (
+                            <Crown className="h-3 w-3 mr-1" />
+                          )}
+                          {user.role === "super_admin"
+                            ? "SUPER ADMIN"
+                            : user.role.replace("_", " ")}
                         </Badge>
                       </div>
                     </div>
@@ -281,7 +318,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="text-destructive focus:text-destructive">
+                  <DropdownMenuItem
+                    onClick={handleLogout}
+                    className="text-destructive focus:text-destructive"
+                  >
                     <LogOut className="mr-2 h-4 w-4" />
                     <span>Log out</span>
                   </DropdownMenuItem>
@@ -297,7 +337,10 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
           <SidebarTrigger className="-ml-1" />
           <div className="flex-1" />
           {user.role === "super_admin" && (
-            <Badge variant="outline" className="bg-gradient-to-r from-red-50 to-pink-50 border-red-200 text-red-700">
+            <Badge
+              variant="outline"
+              className="bg-gradient-to-r from-red-50 to-pink-50 border-red-200 text-red-700"
+            >
               <Crown className="h-3 w-3 mr-1" />
               Super Admin
             </Badge>
@@ -318,5 +361,5 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
         <main className="flex flex-1 flex-col gap-4 p-4">{children}</main>
       </SidebarInset>
     </SidebarProvider>
-  )
+  );
 }

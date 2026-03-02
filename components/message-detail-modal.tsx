@@ -29,9 +29,8 @@ import {
   AlertTriangle,
   User,
   Send,
-  X,
-  Eye,
   Sparkles,
+  Eye,
 } from "lucide-react";
 import { format } from "date-fns";
 
@@ -277,14 +276,6 @@ export function MessageDetailModal({
                 <h2 className="text-2xl font-bold text-slate-900">
                   {message.name}
                 </h2>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={onClose}
-                  className="h-8 w-8 hover:bg-white"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
               </div>
               <div className="flex items-center flex-wrap gap-2">
                 <Badge
@@ -502,9 +493,9 @@ export function MessageDetailModal({
             )}
           </div>
           <Button
-            variant="ghost"
+            variant="default"
             onClick={onClose}
-            className="hover:bg-slate-200"
+            className="bg-slate-700 hover:bg-slate-800 text-white"
           >
             Close
           </Button>
@@ -513,7 +504,3 @@ export function MessageDetailModal({
     </Dialog>
   );
 }
-
-
-
-
